@@ -96,7 +96,9 @@ grant execute on function public.is_admin() to authenticated;
 create table if not exists public.products (
   id         bigint generated always as identity primary key,
   name       text not null check (char_length(btrim(name)) between 2 and 100),
-  category   text not null check (char_length(category) between 1 and 60),
+  -- The store only sells these 4 categories (they match js/data.js)
+  category   text not null constraint products_category_allowed
+             check (category in ('Medicines', 'Medical Devices', 'Vitamins & Supplements', 'Skin & Beauty')),
   type       text not null check (char_length(type) between 1 and 60),
   pack       text not null check (char_length(btrim(pack)) between 1 and 50),
   price      integer not null check (price between 1 and 1000000),

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ButtDoctor Pharmacy - shop medicines, medical devices, vitamins, baby care and more.">
+  <meta name="description" content="ButtDoctor Pharmacy - shop medicines, medical devices, vitamins and skincare.">
   <title>ButtDoctor | Online Pharmacy</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -67,15 +67,15 @@
         <div class="section-title">
           <span class="section-label">Our Store</span>
           <h2>Shop by Category</h2>
-          <p>Everything you need from a pharmacy, from medicines to baby care, in one place.</p>
+          <p>Medicines, health devices, vitamins and skincare, all in one place.</p>
         </div>
 
         <!-- Search box filters the category cards as you type -->
         <div class="search-box">
-          <input type="search" id="categorySearch" placeholder="🔍 Search, e.g. diapers, glucometer..." aria-label="Search categories">
+          <input type="search" id="categorySearch" placeholder="🔍 Search, e.g. sunscreen, glucometer..." aria-label="Search categories">
         </div>
 
-        <!-- The 12 store categories. Each card links to its products page.
+        <!-- The 4 store categories. Each card links to its products page.
              The "8 products" count at the bottom is filled in by js/main.js from the database. -->
         <div class="category-grid" id="categoryGrid">
           <a class="category-card" href="products.html?category=Medicines">
@@ -126,38 +126,6 @@
             </div>
           </a>
 
-          <a class="category-card" href="products.html?category=Personal%20Care">
-            <div class="category-icon" aria-hidden="true">🧼</div>
-            <h3>Personal Care</h3>
-            <p>Everyday hygiene and grooming essentials.</p>
-            <ul class="category-items">
-              <li>Soaps &amp; Body Wash</li>
-              <li>Oral Care</li>
-              <li>Hair Care</li>
-              <li>Deodorants</li>
-            </ul>
-            <div class="category-footer">
-              <span class="category-count" data-count-for="Personal Care"></span>
-              <span class="shop-now">Shop now →</span>
-            </div>
-          </a>
-
-          <a class="category-card" href="products.html?category=Baby%20%26%20Mother%20Care">
-            <div class="category-icon" aria-hidden="true">👶</div>
-            <h3>Baby &amp; Mother Care</h3>
-            <p>Everything for babies and new mothers.</p>
-            <ul class="category-items">
-              <li>Diapers</li>
-              <li>Baby Formula</li>
-              <li>Baby Skin Care</li>
-              <li>Maternity</li>
-            </ul>
-            <div class="category-footer">
-              <span class="category-count" data-count-for="Baby &amp; Mother Care"></span>
-              <span class="shop-now">Shop now →</span>
-            </div>
-          </a>
-
           <a class="category-card" href="products.html?category=Skin%20%26%20Beauty">
             <div class="category-icon" aria-hidden="true">🧴</div>
             <h3>Skin &amp; Beauty</h3>
@@ -173,109 +141,13 @@
               <span class="shop-now">Shop now →</span>
             </div>
           </a>
-
-          <a class="category-card" href="products.html?category=First%20Aid">
-            <div class="category-icon" aria-hidden="true">🩹</div>
-            <h3>First Aid</h3>
-            <p>Be ready for cuts, burns and minor injuries.</p>
-            <ul class="category-items">
-              <li>Bandages</li>
-              <li>Antiseptics</li>
-              <li>Cotton &amp; Gauze</li>
-              <li>First-Aid Kits</li>
-            </ul>
-            <div class="category-footer">
-              <span class="category-count" data-count-for="First Aid"></span>
-              <span class="shop-now">Shop now →</span>
-            </div>
-          </a>
-
-          <a class="category-card" href="products.html?category=Health%20Food%20%26%20Drinks">
-            <div class="category-icon" aria-hidden="true">🥤</div>
-            <h3>Health Food &amp; Drinks</h3>
-            <p>Healthy drinks, ORS and sugar-free foods.</p>
-            <ul class="category-items">
-              <li>ORS</li>
-              <li>Energy Drinks</li>
-              <li>Sugar-Free</li>
-              <li>Herbal Tea</li>
-            </ul>
-            <div class="category-footer">
-              <span class="category-count" data-count-for="Health Food &amp; Drinks"></span>
-              <span class="shop-now">Shop now →</span>
-            </div>
-          </a>
-
-          <a class="category-card" href="products.html?category=Herbal%20%26%20Homeopathy">
-            <div class="category-icon" aria-hidden="true">🌿</div>
-            <h3>Herbal &amp; Homeopathy</h3>
-            <p>Natural and traditional remedies.</p>
-            <ul class="category-items">
-              <li>Herbal Remedies</li>
-              <li>Homeopathic</li>
-              <li>Essential Oils</li>
-              <li>Honey</li>
-            </ul>
-            <div class="category-footer">
-              <span class="category-count" data-count-for="Herbal &amp; Homeopathy"></span>
-              <span class="shop-now">Shop now →</span>
-            </div>
-          </a>
-
-          <a class="category-card" href="products.html?category=Orthopedic%20Supports">
-            <div class="category-icon" aria-hidden="true">🦴</div>
-            <h3>Orthopedic Supports</h3>
-            <p>Braces and supports for joints and back.</p>
-            <ul class="category-items">
-              <li>Knee Supports</li>
-              <li>Back Belts</li>
-              <li>Neck Collars</li>
-              <li>Crutches</li>
-            </ul>
-            <div class="category-footer">
-              <span class="category-count" data-count-for="Orthopedic Supports"></span>
-              <span class="shop-now">Shop now →</span>
-            </div>
-          </a>
-
-          <a class="category-card" href="products.html?category=Elderly%20Care">
-            <div class="category-icon" aria-hidden="true">👴</div>
-            <h3>Elderly Care</h3>
-            <p>Comfort and mobility products for seniors.</p>
-            <ul class="category-items">
-              <li>Adult Diapers</li>
-              <li>Walkers</li>
-              <li>Pill Organisers</li>
-              <li>Mobility Aids</li>
-            </ul>
-            <div class="category-footer">
-              <span class="category-count" data-count-for="Elderly Care"></span>
-              <span class="shop-now">Shop now →</span>
-            </div>
-          </a>
-
-          <a class="category-card" href="products.html?category=Eye%20%26%20Ear%20Care">
-            <div class="category-icon" aria-hidden="true">👁️</div>
-            <h3>Eye &amp; Ear Care</h3>
-            <p>Drops and care products for eyes and ears.</p>
-            <ul class="category-items">
-              <li>Eye Drops</li>
-              <li>Contact Lens Care</li>
-              <li>Ear Drops</li>
-              <li>Reading Glasses</li>
-            </ul>
-            <div class="category-footer">
-              <span class="category-count" data-count-for="Eye &amp; Ear Care"></span>
-              <span class="shop-now">Shop now →</span>
-            </div>
-          </a>
         </div>
 
         <!-- Shown when the search matches nothing -->
         <div class="empty-state" id="noCategories" hidden>
           <div class="empty-icon">💊</div>
           <h3>No categories found</h3>
-          <p>Try a different word, like "vitamins" or "baby".</p>
+          <p>Try a different word, like "vitamins" or "sunscreen".</p>
         </div>
       </div>
     </section>

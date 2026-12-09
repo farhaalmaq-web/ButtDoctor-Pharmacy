@@ -28,7 +28,7 @@ This creates the `orders`, `products` and `admins` tables, and the security rule
 - Everyone can see the products, but only admins can add, edit or remove them.
 
 5. Click **New query** again, open `supabase/seed-products.sql`, paste everything and click **Run**.
-   This fills the store with the 96 starter products. After that you manage products from the admin page.
+   This fills the store with the 32 starter products (8 in each of the 4 categories). After that you manage products from the admin page.
 
 ## Step 3: Turn off public sign-ups
 

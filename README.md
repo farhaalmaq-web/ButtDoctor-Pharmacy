@@ -40,7 +40,7 @@ the product catalogue (add, edit, remove), see orders live, update their status 
 │   └── admin-products.js  admin panel: Products tab (add, edit, remove)
 ├── supabase/
 │   ├── setup.sql          tables, triggers and security rules
-│   └── seed-products.sql  the 96 starter products
+│   └── seed-products.sql  the 32 starter products
 └── SETUP-SUPABASE.md   step-by-step database setup
 ```
 
@@ -92,5 +92,6 @@ Supabase exposes the database as a REST API, so it can be tested in Postman:
 | `POST /orders` | ✅ order saved as Pending | ✅ |
 | `GET /orders` | ❌ refused (permission error) | ✅ all orders |
 
-The database also refuses bad data on its own, for example a product with price `0`, or an
+The database also refuses bad data on its own, for example a product with price `0`, a product
+in a category the store doesn't sell, or an
 order whose `total` is not `subtotal + delivery`.
