@@ -1,0 +1,98 @@
+Issue ID,Parent ID,Issue Type,Summary,Description,Priority,Labels,Status
+E1,,Epic,Store catalogue,"Home page with the 4 categories, products page with filters, search and sorting.",High,ButtDoctor,Done
+E2,,Epic,Cart and checkout,"Cart, quantities, delivery fee, checkout form validation and Cash on Delivery orders.",High,ButtDoctor,Done
+E3,,Epic,Admin login,Admin Login button in the header and a secure admin login.,High,ButtDoctor,Done
+E4,,Epic,Product management,"Admin can add, edit and remove products; customers see the changes.",High,ButtDoctor,Done
+E5,,Epic,Order management,"Admin sees orders live, changes their status and messages customers on WhatsApp.",High,ButtDoctor,Done
+E6,,Epic,Testing and quality,API testing with Postman and UI testing with Selenium.,High,ButtDoctor,Done
+S1,E1,Story,"As a customer, I can see the 4 store categories on the home page","Medicines, Medical Devices, Vitamins & Supplements, Skin & Beauty, each with its product count.
+
+Tested by: Selenium TC-01 to TC-03",Medium,ButtDoctor,Done
+S2,E1,Story,"As a customer, I can search the categories","Typing e.g. 'glucometer' leaves only the matching category; no match shows a message.
+
+Tested by: Selenium TC-05, TC-06",Medium,ButtDoctor,Done
+S3,E1,Story,"As a customer, I can filter and sort products in a category","Type filter buttons and price sorting on the products page.
+
+Tested by: Selenium TC-07 to TC-09; Postman 2.1 to 2.3",Medium,ButtDoctor,Done
+S4,E2,Story,"As a customer, I can add products to my cart and change quantities","Cart badge, quantity +/-, remove, subtotal, delivery fee, total.
+
+Tested by: Selenium TC-10 to TC-13",Medium,ButtDoctor,Done
+S5,E2,Story,"As a customer, I get clear errors when the checkout form is wrong","Name letters only, phone 03XXXXXXXXX, address at least 10 characters.
+
+Tested by: Selenium TC-14 to TC-17; Postman 4.2 to 4.5",Medium,ButtDoctor,Done
+S6,E2,Story,"As a customer, I can place a Cash on Delivery order","Order saved as Pending with an order number shown to the customer.
+
+Tested by: Selenium TC-18; Postman 4.1",Medium,ButtDoctor,Done
+S7,E3,Story,"As the admin, I can open the login from an Admin Login button in the header","Button in the top-right corner of every page.
+
+Tested by: Selenium TC-04, TC-19",Medium,ButtDoctor,Done
+S8,E3,Story,"As the admin, only my correct email and password let me in","Wrong password shows an error; customers cannot read or change admin data.
+
+Tested by: Selenium TC-20, TC-21; Postman 1.1 to 1.3",Medium,ButtDoctor,Done
+S9,E4,Story,"As the admin, I can add a product","Form with HTML validation: name, category/type, pack size, price 1 to 1,000,000, picture, prescription.
+
+Tested by: Selenium TC-22 to TC-26; Postman 3.1, 3.2",Medium,ButtDoctor,Done
+S10,E4,Story,"As the admin, I can edit a product","Edit opens the form filled in; changes are saved.
+
+Tested by: Selenium TC-28; Postman 3.3",Medium,ButtDoctor,Done
+S11,E4,Story,"As the admin, I can remove a product","Asks for confirmation; customers no longer see it.
+
+Tested by: Selenium TC-29, TC-30; Postman 3.9, 3.10",Medium,ButtDoctor,Done
+S12,E5,Story,"As the admin, I can see new orders and change their status","Pending, Confirmed, Out for Delivery, Delivered, Cancelled.
+
+Tested by: Selenium TC-31, TC-32; Postman 4.8 to 4.10",Medium,ButtDoctor,Done
+S13,E5,Story,"As the admin, I can delete an order","Asks for confirmation first.
+
+Tested by: Selenium TC-33; Postman 4.11",Medium,ButtDoctor,Done
+S14,E6,Story,Postman API test collection,"30 requests, 74 automatic checks covering login, products and orders, positive and negative cases.
+
+Tested by: testing/postman",Medium,ButtDoctor,Done
+S15,E6,Story,Selenium UI test suite,"34 automated browser test cases (TC-01 to TC-34) with an HTML report.
+
+Tested by: testing/selenium",Medium,ButtDoctor,Done
+B1,E6,Bug,Products in removed categories could still be created through the API,"Steps: send POST /rest/v1/products as admin with category 'Baby & Mother Care'.
+Expected: refused.
+Actual: product was saved.
+Fix: database check allows only the 4 store categories.
+
+Found by: Postman 3.7",Highest,ButtDoctor bug,Done
+B2,E6,Bug,Same product could be added twice,"Steps: add 'Paracetamol 500mg Tablets', '20 tablets' again.
+Expected: refused as a duplicate.
+Actual: second copy saved.
+Fix: unique rule on name + pack size in the database (ignores capitals and spaces).
+
+Found by: Postman 3.4; Selenium TC-27",High,ButtDoctor bug,Done
+B3,E6,Bug,Order used an old price if the admin changed it while the customer was on the cart page,"Steps: open cart, admin changes the price, customer places order.
+Expected: customer sees the new total first.
+Actual: order placed with the old price.
+Fix: prices are reloaded before placing the order; the customer is asked to check the new total.
+
+Found by: Manual + automated UI test",High,ButtDoctor bug,Done
+B4,E6,Bug,Removed products stayed in customers' carts,"Steps: add a product to the cart, admin removes it, open the cart.
+Expected: it is taken out with a message.
+Actual: it stayed in the saved cart.
+Fix: cart drops products that no longer exist and tells the customer.
+
+Found by: Automated UI test",Medium,ButtDoctor bug,Done
+B5,E6,Bug,Remove product showed success even when the database refused it,"Steps: try to delete a product without admin rights.
+Expected: an error.
+Actual: no error (0 rows deleted).
+Fix: the app checks that one row was really deleted.
+
+Found by: Code review",Medium,ButtDoctor bug,Done
+B6,E6,Bug,Database function is_admin() could be called without logging in,"Found by the Supabase security advisor.
+Fix: only logged-in users can call it; touch_updated_at got a fixed search_path.
+
+Found by: Supabase security advisor",Medium,ButtDoctor bug,Done
+B7,E6,Bug,Header overflowed on small phones (320px wide),"Steps: open the site on a 320px-wide screen.
+Expected: header fits.
+Actual: the Admin button was cut off.
+Fix: smaller logo/links and icon-only buttons on small screens.
+
+Found by: Automated UI test at 320/375/414px",Low,ButtDoctor bug,Done
+B8,E6,Bug,Postman login test crashed: 'data' is a reserved name in Postman scripts,"Steps: run the collection.
+Expected: token saved.
+Actual: SyntaxError, all admin requests failed.
+Fix: renamed the variable.
+
+Found by: Newman dry run",Low,ButtDoctor bug,Done

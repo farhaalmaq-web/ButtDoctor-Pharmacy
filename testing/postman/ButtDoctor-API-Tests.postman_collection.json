@@ -1,0 +1,1724 @@
+{
+  "info": {
+    "_postman_id": "009ad84e-9583-429a-a9b8-e45758f1ea5e",
+    "name": "ButtDoctor Pharmacy API Tests",
+    "description": "API tests for the ButtDoctor Pharmacy backend (Supabase REST API).\n\nHow to run:\n1. Click the collection > Variables tab and type the admin password into adminPassword (Current value).\n2. Click Run collection, keep the order as it is, and press Run.\n\nFolder 1 logs in and saves the token. Folders 3 and 4 create test data and delete it again at the end.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Admin login",
+      "description": "Log in as the admin to get an access token. Run this folder first: the token is saved for the admin requests.",
+      "item": [
+        {
+          "name": "1.1 Login with correct password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "description": "Valid admin login. Saves access_token into the accessToken variable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const login = pm.response.json();",
+                  "pm.test(\"Response has an access token\", () => pm.expect(login.access_token).to.be.a(\"string\").and.not.empty);",
+                  "pm.test(\"Logged-in email is the admin email\", () => pm.expect(login.user.email).to.eql(pm.collectionVariables.get(\"adminEmail\")));",
+                  "pm.collectionVariables.set(\"accessToken\", login.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Login with wrong password (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "description": "Wrong password must be refused and must not return a token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"wrong-password-123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"No access token is given\", () => pm.expect(pm.response.json()).to.not.have.property(\"access_token\"));",
+                  "pm.test(\"Error says invalid credentials\", () => pm.expect(JSON.stringify(pm.response.json())).to.match(/invalid/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Login with empty email (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "description": "Missing email must be refused.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"password\": \"anything\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 or 422\", () => pm.expect(pm.response.code).to.be.oneOf([400, 422]));",
+                  "pm.test(\"No access token is given\", () => pm.expect(pm.response.json()).to.not.have.property(\"access_token\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Products as a customer (not logged in)",
+      "description": "Customers can see products but cannot change them.",
+      "item": [
+        {
+          "name": "2.1 Get all products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products?select=*&order=id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                },
+                {
+                  "key": "order",
+                  "value": "id"
+                }
+              ]
+            },
+            "description": "Every visitor can read the product list."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Returns a non-empty list\", () => {",
+                  "    pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Every product has all fields\", () => {",
+                  "    products.forEach(p => pm.expect(p).to.include.all.keys(\"id\", \"name\", \"category\", \"type\", \"pack\", \"price\", \"icon\", \"rx\"));",
+                  "});",
+                  "pm.test(\"Every product is in one of the 4 store categories\", () => {",
+                  "    const allowed = [\"Medicines\", \"Medical Devices\", \"Vitamins & Supplements\", \"Skin & Beauty\"];",
+                  "    products.forEach(p => pm.expect(allowed).to.include(p.category));",
+                  "});",
+                  "pm.test(\"Every price is a whole number of at least Rs. 1\", () => {",
+                  "    products.forEach(p => { pm.expect(Number.isInteger(p.price)).to.be.true; pm.expect(p.price).to.be.at.least(1); });",
+                  "});",
+                  "pm.test(\"Response time is under 2 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Get products in one category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products?category=eq.Medicines&select=*",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "eq.Medicines"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": "Filter: only Medicines."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Returns at least one product\", () => pm.expect(products.length).to.be.above(0));",
+                  "pm.test(\"All results are Medicines\", () => products.forEach(p => pm.expect(p.category).to.eql(\"Medicines\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 Search products by name",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products?name=ilike.*paracetamol*&select=*",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "ilike.*paracetamol*"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": "Case-insensitive name search for 'paracetamol'."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Finds at least one product\", () => pm.expect(products.length).to.be.above(0));",
+                  "pm.test(\"Every result contains 'paracetamol'\", () => products.forEach(p => pm.expect(p.name.toLowerCase()).to.include(\"paracetamol\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.4 Customer tries to add a product (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Not logged in: adding a product must be refused.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hacker Product\",\n  \"category\": \"Medicines\",\n  \"type\": \"Syrups\",\n  \"pack\": \"1 ml\",\n  \"price\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused: status is 401 or 403\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});",
+                  "pm.test(\"Error says permission denied\", () => {",
+                  "    pm.expect(pm.response.json().message).to.match(/permission denied|row-level security/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.5 Customer tries to change a price (negative)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products?id=eq.1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.1"
+                }
+              ]
+            },
+            "description": "Not logged in: editing a product must be refused.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused: status is 401 or 403\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});",
+                  "pm.test(\"Error says permission denied\", () => {",
+                  "    pm.expect(pm.response.json().message).to.match(/permission denied|row-level security/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.6 Customer tries to delete a product (negative)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products?id=eq.1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.1"
+                }
+              ]
+            },
+            "description": "Not logged in: deleting a product must be refused."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused: status is 401 or 403\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});",
+                  "pm.test(\"Error says permission denied\", () => {",
+                  "    pm.expect(pm.response.json().message).to.match(/permission denied|row-level security/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Products as the admin",
+      "description": "Add, read, edit and delete a test product, plus checks that bad data is refused. Needs folder 1 first.",
+      "item": [
+        {
+          "name": "3.1 Add a new product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Admin adds a product. Saves its id for the next requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testProductName}}\",\n  \"category\": \"Medicines\",\n  \"type\": \"Syrups\",\n  \"pack\": \"100 ml\",\n  \"price\": 250,\n  \"icon\": \"🧪\",\n  \"rx\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A unique name each run, so the test never clashes with an old one",
+                  "pm.collectionVariables.set(\"testProductName\", \"Postman Test Syrup \" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+                  "const product = pm.response.json()[0];",
+                  "pm.test(\"Saved with the values we sent\", () => {",
+                  "    pm.expect(product.name).to.eql(pm.collectionVariables.get(\"testProductName\"));",
+                  "    pm.expect(product.category).to.eql(\"Medicines\");",
+                  "    pm.expect(product.price).to.eql(250);",
+                  "});",
+                  "pm.test(\"Database gave it an id\", () => pm.expect(product.id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"testProductId\", product.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Read the new product",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products?id=eq.{{testProductId}}&select=*",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{testProductId}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": "The product added in 3.1 can be found by its id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Exactly one product found\", () => pm.expect(products.length).to.eql(1));",
+                  "pm.test(\"It is the product we added\", () => pm.expect(products[0].name).to.eql(pm.collectionVariables.get(\"testProductName\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.3 Edit the product's price",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products?id=eq.{{testProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{testProductId}}"
+                }
+              ]
+            },
+            "description": "Admin changes the price from 250 to 300.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 300\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const product = pm.response.json()[0];",
+                  "pm.test(\"Price is now 300\", () => pm.expect(product.price).to.eql(300));",
+                  "pm.test(\"Name did not change\", () => pm.expect(product.name).to.eql(pm.collectionVariables.get(\"testProductName\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.4 Add the same product again (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Same name + pack size already exists: must be refused.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testProductName}}\",\n  \"category\": \"Medicines\",\n  \"type\": \"Syrups\",\n  \"pack\": \"100 ml\",\n  \"price\": 250,\n  \"icon\": \"🧪\",\n  \"rx\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 409 (duplicate product)\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.5 Add a product with price 0 (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Boundary value: price must be at least 1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zero Price Test\",\n  \"category\": \"Medicines\",\n  \"type\": \"Syrups\",\n  \"pack\": \"100 ml\",\n  \"price\": 0,\n  \"icon\": \"🧪\",\n  \"rx\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 (price below 1)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.6 Add a product with a huge price (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Boundary value: price can be at most 1,000,000.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Huge Price Test\",\n  \"category\": \"Medicines\",\n  \"type\": \"Syrups\",\n  \"pack\": \"100 ml\",\n  \"price\": 1000001,\n  \"icon\": \"🧪\",\n  \"rx\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 (price above 1,000,000)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.7 Add a product in a category the store doesn't sell (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Only the 4 store categories are allowed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Baby Diapers Test\",\n  \"category\": \"Baby & Mother Care\",\n  \"type\": \"Diapers\",\n  \"pack\": \"100 ml\",\n  \"price\": 250,\n  \"icon\": \"🧪\",\n  \"rx\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 (category not allowed)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.8 Add a product without a name (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Name is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Medicines\",\n  \"type\": \"Syrups\",\n  \"pack\": \"100 ml\",\n  \"price\": 250,\n  \"icon\": \"🧪\",\n  \"rx\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 (name missing)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.9 Delete the test product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products?id=eq.{{testProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{testProductId}}"
+                }
+              ]
+            },
+            "description": "Admin removes the product added in 3.1 (cleans up after the tests)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const deleted = pm.response.json();",
+                  "pm.test(\"Exactly one product was deleted\", () => pm.expect(deleted.length).to.eql(1));",
+                  "pm.test(\"It was our test product\", () => pm.expect(deleted[0].id).to.eql(Number(pm.collectionVariables.get(\"testProductId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.10 Check the product is gone",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/products?id=eq.{{testProductId}}&select=*",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{testProductId}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": "After 3.9 the product no longer exists."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Product is not found any more\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Orders",
+      "description": "Customers can place orders but not read them. Only the admin can read and update orders. Needs folder 1 first.",
+      "item": [
+        {
+          "name": "4.1 Customer places an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=minimal"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "A valid Cash on Delivery order is accepted.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{testOrderId}}\",\n  \"name\": \"Postman Test Customer\",\n  \"phone\": \"03001234567\",\n  \"address\": \"House 1, Street 2, Model Town, Lahore\",\n  \"whatsapp_updates\": true,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Paracetamol 500mg Tablets\",\n      \"price\": 90,\n      \"qty\": 2\n    }\n  ],\n  \"subtotal\": 180,\n  \"delivery\": 150,\n  \"total\": 330\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A unique order number each run, like the website makes",
+                  "pm.collectionVariables.set(\"testOrderId\", \"BD-TEST-\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.2 Order with a wrong phone number (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Phone must be 11 digits starting with 03.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{testOrderId}}-PHONE\",\n  \"name\": \"Postman Test Customer\",\n  \"phone\": \"12345\",\n  \"address\": \"House 1, Street 2, Model Town, Lahore\",\n  \"whatsapp_updates\": true,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Paracetamol 500mg Tablets\",\n      \"price\": 90,\n      \"qty\": 2\n    }\n  ],\n  \"subtotal\": 180,\n  \"delivery\": 150,\n  \"total\": 330\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 (bad phone)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.3 Order whose total doesn't add up (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "total must equal subtotal + delivery.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{testOrderId}}-TOTAL\",\n  \"name\": \"Postman Test Customer\",\n  \"phone\": \"03001234567\",\n  \"address\": \"House 1, Street 2, Model Town, Lahore\",\n  \"whatsapp_updates\": true,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Paracetamol 500mg Tablets\",\n      \"price\": 90,\n      \"qty\": 2\n    }\n  ],\n  \"subtotal\": 180,\n  \"delivery\": 150,\n  \"total\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 (wrong total)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.4 Order with no items (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "An order needs at least one item.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{testOrderId}}-EMPTY\",\n  \"name\": \"Postman Test Customer\",\n  \"phone\": \"03001234567\",\n  \"address\": \"House 1, Street 2, Model Town, Lahore\",\n  \"whatsapp_updates\": true,\n  \"items\": [],\n  \"subtotal\": 180,\n  \"delivery\": 150,\n  \"total\": 330\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 (empty cart)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.5 Order with a too-short name (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Customer name must be 3 to 100 characters.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{testOrderId}}-NAME\",\n  \"name\": \"Al\",\n  \"phone\": \"03001234567\",\n  \"address\": \"House 1, Street 2, Model Town, Lahore\",\n  \"whatsapp_updates\": true,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Paracetamol 500mg Tablets\",\n      \"price\": 90,\n      \"qty\": 2\n    }\n  ],\n  \"subtotal\": 180,\n  \"delivery\": 150,\n  \"total\": 330\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 (name too short)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.6 Customer tries to mark own order as Delivered (negative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Customers cannot set the order status.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{testOrderId}}-STATUS\",\n  \"name\": \"Postman Test Customer\",\n  \"phone\": \"03001234567\",\n  \"address\": \"House 1, Street 2, Model Town, Lahore\",\n  \"whatsapp_updates\": true,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Paracetamol 500mg Tablets\",\n      \"price\": 90,\n      \"qty\": 2\n    }\n  ],\n  \"subtotal\": 180,\n  \"delivery\": 150,\n  \"total\": 330,\n  \"status\": \"Delivered\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused: status is 401 or 403\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});",
+                  "pm.test(\"Error says permission denied\", () => {",
+                  "    pm.expect(pm.response.json().message).to.match(/permission denied|row-level security/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.7 Customer tries to read all orders (negative)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders?select=*",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": "Customers must not see anyone's orders (names, phones, addresses)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused: status is 401 or 403\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});",
+                  "pm.test(\"Error says permission denied\", () => {",
+                  "    pm.expect(pm.response.json().message).to.match(/permission denied|row-level security/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.8 Admin reads the test order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders?order_id=eq.{{testOrderId}}&select=*",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "order_id",
+                  "value": "eq.{{testOrderId}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            },
+            "description": "Admin can see the order placed in 4.1, saved as Pending."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "const orders = pm.response.json();",
+                  "pm.test(\"The test order is found\", () => pm.expect(orders.length).to.eql(1));",
+                  "pm.test(\"New orders start as Pending\", () => pm.expect(orders[0].status).to.eql(\"Pending\"));",
+                  "pm.test(\"Payment is Cash on Delivery\", () => pm.expect(orders[0].payment).to.eql(\"Cash on Delivery\"));",
+                  "pm.test(\"Total is stored correctly\", () => pm.expect(orders[0].total).to.eql(330));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.9 Admin confirms the order",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders?order_id=eq.{{testOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "order_id",
+                  "value": "eq.{{testOrderId}}"
+                }
+              ]
+            },
+            "description": "Admin changes the status to Confirmed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Order is now Confirmed\", () => pm.expect(pm.response.json()[0].status).to.eql(\"Confirmed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.10 Admin sets a status that doesn't exist (negative)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders?order_id=eq.{{testOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "order_id",
+                  "value": "eq.{{testOrderId}}"
+                }
+              ]
+            },
+            "description": "Only Pending, Confirmed, Out for Delivery, Delivered and Cancelled are allowed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Lost\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with status 400 (unknown status)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Database explains the error\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.11 Admin deletes the test order",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rest/v1/orders?order_id=eq.{{testOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "order_id",
+                  "value": "eq.{{testOrderId}}"
+                }
+              ]
+            },
+            "description": "Cleans up the order from 4.1 so the admin page stays tidy."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Exactly one order was deleted\", () => pm.expect(pm.response.json().length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://evvpsmwqfstftheumcve.supabase.co"
+    },
+    {
+      "key": "apiKey",
+      "value": "sb_publishable_QksBLW1IOAXvFPQNPrKaxw_QeHENNqy"
+    },
+    {
+      "key": "adminEmail",
+      "value": "farhaalmaq@gmail.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "testProductName",
+      "value": ""
+    },
+    {
+      "key": "testProductId",
+      "value": ""
+    },
+    {
+      "key": "testOrderId",
+      "value": ""
+    }
+  ]
+}

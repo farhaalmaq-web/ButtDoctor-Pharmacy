@@ -1,0 +1,15 @@
+Task Name,Description,Status,Priority,Start Date,Due Date,Tags
+Requirements and scope,"Decide pages, the 4 categories, customer and admin features.",complete,normal,2026-11-11,2026-11-14,planning
+UI design,"Layout and colours for home, products, cart and admin pages; mobile layout.",complete,normal,2026-11-15,2026-11-19,design
+Build store pages (HTML/CSS),"Home with category cards, products page with filters/sort, cart page.",complete,normal,2026-11-20,2026-11-27,development
+Cart and checkout,"Cart in the browser, delivery fee, checkout form validation, Cash on Delivery.",complete,normal,2026-11-25,2026-11-30,development
+Database setup (Supabase),"products, orders and admins tables; security rules so customers can't change data.",complete,normal,2026-11-28,2026-12-02,backend
+Admin login,Admin Login button in the header; login with email and password.,complete,normal,2026-12-01,2026-12-04,development
+Admin: product management,"Add, edit and remove products from the admin page.",complete,normal,2026-12-03,2026-12-08,development
+Admin: order management,"Live orders, status changes, WhatsApp message button, delete.",complete,normal,2026-12-03,2026-12-08,development
+Deploy to GitHub Pages,Code on GitHub; live site on GitHub Pages.,complete,normal,2026-12-09,2026-12-09,deployment
+API testing with Postman,"30 requests, 74 checks: login, products, orders, positive and negative cases.",complete,normal,2026-12-09,2026-12-09,testing
+UI testing with Selenium,34 automated browser test cases with an HTML report.,complete,normal,2026-12-09,2026-12-09,testing
+Bug tracking in Jira,Log the bugs found during testing and their fixes.,complete,normal,2026-12-09,2026-12-09,testing
+Fix bugs found in testing,"Duplicates, removed categories, stale prices, small-phone header, and more.",complete,normal,2026-12-09,2026-12-09,development
+Final report and submission,"Screenshots of Postman, Selenium report, Jira and ClickUp; submit on Classroom.",complete,normal,2026-12-09,2026-12-09,documentation

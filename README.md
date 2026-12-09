@@ -73,6 +73,11 @@ security rules from `supabase/setup.sql` are in place.
 
 Only the anon / publishable key goes in `js/db.js`. Never commit the `service_role` key.
 
+## Testing and project management
+
+- [`testing/`](testing/README.md): **Postman** API tests (30 requests, 74 checks) and **Selenium** UI tests (34 test cases), with run instructions
+- [`project-management/`](project-management/): import files for **Jira** (epics, user stories, bugs) and **ClickUp** (project tasks)
+
 ## API testing (Postman)
 
 Supabase exposes the database as a REST API, so it can be tested in Postman:
