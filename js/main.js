@@ -4,7 +4,7 @@
    2. Render category cards + search filter
    3. Reveal cards when they scroll into view (scroll listener)
    4. Header style + active link follow the scroll position (scroll listener)
-   Uses `categories` and `products` from data.js.
+   Uses `categories` from data.js and the products loaded by db.js.
    ========================================================= */
 
 /* ---------- 1. Intro title: wrap each letter in a <span> so it can animate ---------- */
@@ -29,6 +29,13 @@ const categoryGrid = document.getElementById("categoryGrid");
 const categorySearch = document.getElementById("categorySearch");
 const noCategories = document.getElementById("noCategories");
 
+let productsLoaded = false; // the product counts appear once the database answers
+
+const countLabel = (categoryName) => {
+  const count = countProductsIn(categoryName);
+  return `${count} product${count === 1 ? "" : "s"}`;
+};
+
 // HTML for one category card: the whole card is a link to that category's products
 const createCategoryCard = (category) => `
   <a class="category-card" href="products.html?category=${encodeURIComponent(category.name)}">
@@ -39,7 +46,7 @@ const createCategoryCard = (category) => `
       ${category.items.map((item) => `<li>${item}</li>`).join("")}
     </ul>
     <div class="category-footer">
-      <span class="category-count">${countProductsIn(category.name)} products</span>
+      <span class="category-count" data-count-for="${category.name}">${productsLoaded ? countLabel(category.name) : ""}</span>
       <span class="shop-now">Shop now →</span>
     </div>
   </a>
@@ -101,6 +108,17 @@ const handleScroll = () => {
 /* ---------- Run ---------- */
 animateIntroTitle();
 renderCategories();
+
+// Fetch the products in the background, then redraw the cards with their counts
+loadProducts()
+  .then(() => {
+    productsLoaded = true;
+    // Fill in the counts on the cards already on screen (no redraw, so no flicker)
+    categoryGrid.querySelectorAll("[data-count-for]").forEach((span) => {
+      span.textContent = countLabel(span.dataset.countFor);
+    });
+  })
+  .catch((error) => console.error("Could not load products", error));
 handleScroll(); // correct state if the page opens already scrolled (e.g. after a refresh)
 
 window.addEventListener("scroll", handleScroll, { passive: true });

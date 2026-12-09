@@ -87,6 +87,60 @@ const watchOrders = (onChange) =>
     .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, onChange)
     .subscribe();
 
+/* ---------- Products ---------- */
+const PRODUCT_FIELDS = "id, name, category, type, pack, price, icon, rx";
+
+const productFromRow = (row) => ({
+  id: Number(row.id),
+  name: row.name,
+  category: row.category,
+  type: row.type,
+  pack: row.pack,
+  price: row.price,
+  icon: row.icon,
+  rx: row.rx
+});
+
+// Only the columns the admin is allowed to fill in
+const productToRow = (product) => ({
+  name: product.name,
+  category: product.category,
+  type: product.type,
+  pack: product.pack,
+  price: product.price,
+  icon: product.icon,
+  rx: product.rx
+});
+
+// Everyone: load all products into the shared `products` list (data.js)
+const loadProducts = async () => {
+  if (!db) throw new Error(NOT_CONFIGURED);
+  const { data, error } = await db.from("products").select(PRODUCT_FIELDS).order("id");
+  if (error) throw error;
+  products = data.map(productFromRow);
+  return products;
+};
+
+// Admin only (the database refuses anyone else). Each returns the saved product.
+const addProduct = async (product) => {
+  const { data, error } = await db.from("products").insert(productToRow(product)).select(PRODUCT_FIELDS).single();
+  if (error) throw error;
+  return productFromRow(data);
+};
+
+const updateProduct = async (id, product) => {
+  const { data, error } = await db.from("products").update(productToRow(product)).eq("id", id).select(PRODUCT_FIELDS).single();
+  if (error) throw error;
+  return productFromRow(data);
+};
+
+// The database silently skips rows you may not delete, so check that one row really went
+const deleteProduct = async (id) => {
+  const { data, error } = await db.from("products").delete().eq("id", id).select("id");
+  if (error) throw error;
+  if (!data.length) throw new Error("The product was not removed (already gone, or not allowed).");
+};
+
 /* ---------- Admin login ---------- */
 const adminSignIn = async (email, password) => {
   const { data, error } = await db.auth.signInWithPassword({ email, password });
@@ -108,3 +162,17 @@ const checkIsAdmin = async () => {
   if (error) throw error;
   return data === true;
 };
+
+/* ---------- Header "Admin Login" button ----------
+   Shows "Admin Panel" instead when someone is already logged in on this browser.
+   (Only a label: the admin page itself checks the login with the database.) */
+const setAdminButtonLabel = (loggedIn) => {
+  const text = loggedIn ? "Admin Panel" : "Admin Login";
+  document.querySelectorAll(".admin-btn").forEach((button) => {
+    button.querySelector(".admin-text").textContent = text;
+    button.setAttribute("aria-label", text); // the text is hidden on small phones
+  });
+};
+
+// Fires once on page load with the saved session, then on every login/logout
+if (db) db.auth.onAuthStateChange((authEvent, session) => setAdminButtonLabel(Boolean(session)));

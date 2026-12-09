@@ -22,9 +22,13 @@ Do these steps once. It takes about 10 minutes and the free plan is enough.
 3. Open the file `supabase/setup.sql` from this project, copy **everything** in it, and paste it into the editor.
 4. Click **Run**. You should see **"Success. No rows returned"**.
 
-This creates the `orders` table, the `admins` table, and the security rules:
+This creates the `orders`, `products` and `admins` tables, and the security rules:
 - Customers can **place** orders, but can't see anyone's orders.
 - Only admins can see, change, or delete orders.
+- Everyone can see the products, but only admins can add, edit or remove them.
+
+5. Click **New query** again, open `supabase/seed-products.sql`, paste everything and click **Run**.
+   This fills the store with the 96 starter products. After that you manage products from the admin page.
 
 ## Step 3: Turn off public sign-ups
 
@@ -91,5 +95,6 @@ You can also see every order in Supabase: **Table Editor** → **orders**.
 
 ## Good to know
 
-- **Prices:** the shop's products and prices are in `js/data.js`. A technical person could send an order with a changed price, so always check the total on the admin page before delivering.
+- **Products and prices** are managed from the admin page (**Products** tab). The categories themselves are in `js/data.js`.
+- **Order prices:** a technical person could send an order with a changed price, so always check the total on the admin page before delivering.
 - **Free plan:** Supabase pauses a free project after about a week with no visits. Open your dashboard and click **Restore** if that happens.

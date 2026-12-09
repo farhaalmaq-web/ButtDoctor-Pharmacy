@@ -5,6 +5,7 @@
    3. Search + sort
    4. Render product cards
    5. Add to Cart
+   Products come from the database (loadProducts in db.js).
    ========================================================= */
 
 const productGrid = document.getElementById("productGrid");
@@ -20,6 +21,7 @@ const categoryParam = new URLSearchParams(window.location.search).get("category"
 const currentCategory = getCategoryByName(categoryParam); // undefined = show all products
 
 let activeType = "All"; // currently selected filter button
+let productsReady = false; // true once the database has sent the products
 
 const fillBanner = () => {
   if (!currentCategory) return; // keep the "All Products" banner
@@ -71,12 +73,13 @@ const sortProducts = (list) => {
   }
 };
 
+// Product text is typed in by the admin, so it is escaped before going into the HTML
 const createProductCard = (product) => `
   <article class="product-card">
-    <div class="product-icon" aria-hidden="true">${product.icon}</div>
-    <span class="product-type">${product.type}</span>
-    <h3>${product.name}</h3>
-    <p class="product-pack">${product.pack}</p>
+    <div class="product-icon" aria-hidden="true">${escapeHTML(product.icon)}</div>
+    <span class="product-type">${escapeHTML(product.type)}</span>
+    <h3>${escapeHTML(product.name)}</h3>
+    <p class="product-pack">${escapeHTML(product.pack)}</p>
     ${product.rx ? `<span class="rx-badge" title="A doctor's prescription is needed">℞ Prescription required</span>` : ""}
     <div class="product-bottom">
       <span class="price">${formatPrice(product.price)}</span>
@@ -86,6 +89,7 @@ const createProductCard = (product) => `
 `;
 
 const renderProducts = () => {
+  if (!productsReady) return; // still loading
   const term = productSearch.value.trim().toLowerCase();
 
   const filtered = products.filter((product) => {
@@ -112,6 +116,7 @@ productGrid.addEventListener("click", (event) => {
   if (!button) return;
 
   const product = getProductById(button.dataset.add);
+  if (!product) return;
   const added = addToCart(product.id);
 
   if (!added) {
@@ -131,6 +136,27 @@ productGrid.addEventListener("click", (event) => {
 });
 
 /* ---------- Run ---------- */
-fillBanner();
-renderTypeFilters();
-renderProducts();
+const showLoadError = () => {
+  resultCount.textContent = "";
+  noProducts.querySelector(".empty-icon").textContent = "⚠️";
+  noProducts.querySelector("h3").textContent = "Could not load products";
+  noProducts.querySelector("p").textContent = "Please check your internet connection and refresh the page.";
+  noProducts.hidden = false;
+};
+
+const startProductsPage = async () => {
+  fillBanner();
+  renderTypeFilters();
+  resultCount.textContent = "Loading products...";
+  try {
+    await loadProducts();
+  } catch (error) {
+    console.error(error);
+    showLoadError();
+    return;
+  }
+  productsReady = true;
+  renderProducts();
+};
+
+startProductsPage();

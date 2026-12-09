@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ButtDoctor Pharmacy admin dashboard: manage orders and send WhatsApp updates.">
+  <meta name="description" content="ButtDoctor Pharmacy admin dashboard: manage orders, products and WhatsApp updates.">
   <meta name="robots" content="noindex">
   <title>Admin | ButtDoctor</title>
   <link rel="stylesheet" href="css/style.css">
@@ -20,8 +20,8 @@
       <ul class="nav-links">
         <li class="nav-home"><a href="index.html">Home</a></li>
         <li><a href="index.html#categories">Categories</a></li>
-        <li><a href="admin.html" class="admin-link active">🛠️ <span class="admin-text">Admin</span></a></li>
         <li><a href="cart.html" class="cart-link">🛒 <span class="cart-text">Cart</span> <span class="cart-count" hidden>0</span></a></li>
+        <li><a href="admin.html" class="admin-btn active" aria-label="Admin login">🔒 <span class="admin-text">Admin Login</span></a></li>
       </ul>
     </nav>
   </header>
@@ -33,7 +33,7 @@
           <a href="index.html">Home</a> / <span>Admin</span>
         </nav>
         <h1><span aria-hidden="true">🛠️</span> Admin Dashboard</h1>
-        <p>Manage orders and keep customers updated on WhatsApp.</p>
+        <p>Manage orders and products, and keep customers updated on WhatsApp.</p>
       </div>
     </section>
 
@@ -85,6 +85,15 @@
           <button type="button" class="btn btn-outline btn-sm" id="logoutButton">Log out</button>
         </div>
 
+        <!-- Tabs: Orders | Products -->
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" class="admin-tab active" role="tab" id="ordersTab" aria-controls="ordersPanel" aria-selected="true">📋 Orders</button>
+          <button type="button" class="admin-tab" role="tab" id="productsTab" aria-controls="productsPanel" aria-selected="false" tabindex="-1">💊 Products <span class="tab-count" id="productTabCount"></span></button>
+        </div>
+
+        <!-- ===== Orders tab ===== -->
+        <div id="ordersPanel" role="tabpanel" aria-labelledby="ordersTab">
+
         <!-- Stats (filled by js/admin-page.js) -->
         <div class="stats-grid">
           <div class="stat-card"><span class="stat-label">Total orders</span><span class="stat-value" id="statTotal">0</span></div>
@@ -112,8 +121,95 @@
           <h3>No orders yet</h3>
           <p>Orders placed from the cart page will show up here.</p>
         </div>
+        </div>
+
+        <!-- ===== Products tab ===== -->
+        <div id="productsPanel" role="tabpanel" aria-labelledby="productsTab" hidden>
+          <div class="toolbar admin-toolbar">
+            <input type="search" id="productAdminSearch" placeholder="🔍 Search products by name..." aria-label="Search products">
+            <select id="productCategoryFilter" aria-label="Filter by category">
+              <option value="All">All categories</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="addProductButton">＋ Add Product</button>
+          </div>
+
+          <p class="result-count" id="productAdminCount"></p>
+
+          <!-- Product rows are rendered here by js/admin-page.js -->
+          <div class="admin-product-list" id="productAdminList"></div>
+
+          <div class="empty-state" id="noAdminProducts" hidden>
+            <div class="empty-icon">💊</div>
+            <h3>No products found</h3>
+            <p>Try another word or category, or add a new product.</p>
+          </div>
+        </div>
       </div>
     </section>
+
+    <!-- Add / Edit product form (opens as a pop-up box) -->
+    <dialog class="product-dialog" id="productDialog" aria-labelledby="productDialogTitle">
+      <form id="productForm" novalidate>
+        <div class="dialog-head">
+          <h2 id="productDialogTitle">Add Product</h2>
+          <button type="button" class="dialog-close" data-close-dialog aria-label="Close">✕</button>
+        </div>
+
+        <div class="form-group">
+          <label for="pName">Product name</label>
+          <input type="text" id="pName" maxlength="100" placeholder="e.g. Paracetamol 500mg Tablets">
+          <small class="error-text" id="pNameError"></small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pCategory">Category</label>
+            <select id="pCategory"></select>
+            <small class="error-text" id="pCategoryError"></small>
+          </div>
+          <div class="form-group">
+            <label for="pType">Type</label>
+            <select id="pType"></select>
+            <small class="error-text" id="pTypeError"></small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pPack">Pack size</label>
+            <input type="text" id="pPack" maxlength="50" placeholder="e.g. 20 tablets">
+            <small class="error-text" id="pPackError"></small>
+          </div>
+          <div class="form-group">
+            <label for="pPrice">Price (Rs.)</label>
+            <input type="number" id="pPrice" min="1" max="1000000" step="1" inputmode="numeric" placeholder="e.g. 250">
+            <small class="error-text" id="pPriceError"></small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="pIcon">Picture (emoji)</label>
+          <div class="icon-picker">
+            <input type="text" id="pIcon" maxlength="8" aria-describedby="pIconHelp">
+            <div class="icon-options" id="iconOptions" role="group" aria-label="Pick an emoji"></div>
+          </div>
+          <small class="field-help" id="pIconHelp">Pick one, or type or paste any emoji.</small>
+          <small class="error-text" id="pIconError"></small>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="pRx">
+          <span>℞ Prescription required</span>
+        </label>
+
+        <p class="form-error" id="productFormError" role="alert" hidden></p>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-outline" data-close-dialog>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveProductButton">Save Product</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 
   <!-- ===== Footer ===== -->

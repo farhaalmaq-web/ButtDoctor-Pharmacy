@@ -4,6 +4,7 @@
    2. Order summary (subtotal, delivery, total)
    3. Checkout form validation
    4. Place order -> save it in Supabase (db.js), empty the cart, show confirmation
+   Products and prices come from the database (loadProducts in db.js).
    ========================================================= */
 
 const DELIVERY_FEE = 150;
@@ -14,14 +15,23 @@ const cartList = document.getElementById("cartList");
 const emptyCart = document.getElementById("emptyCart");
 const checkoutForm = document.getElementById("checkoutForm");
 const orderSuccess = document.getElementById("orderSuccess");
+const cartLoading = document.getElementById("cartLoading");
 
 /* ---------- Helpers ---------- */
 
-// Join each cart line with its product details (skips ids that no longer exist)
+// Join each cart line with its product details (skips products the admin removed)
 const getCartDetails = () =>
   getCart()
     .map((item) => ({ ...item, product: getProductById(item.id) }))
     .filter((item) => item.product);
+
+// Drop cart lines whose product no longer exists. Returns how many were dropped.
+const removeMissingProducts = () => {
+  const cart = getCart();
+  const kept = cart.filter((item) => getProductById(item.id));
+  if (kept.length !== cart.length) saveCart(kept);
+  return cart.length - kept.length;
+};
 
 // Work out all the money values in one place
 const calculateTotals = (items) => {
@@ -44,10 +54,10 @@ const renderCart = () => {
     .map(
       (item) => `
       <li class="cart-item">
-        <div class="cart-item-icon" aria-hidden="true">${item.product.icon}</div>
+        <div class="cart-item-icon" aria-hidden="true">${escapeHTML(item.product.icon)}</div>
         <div class="cart-item-info">
-          <h3>${item.product.name}</h3>
-          <p>${item.product.pack} · ${formatPrice(item.product.price)} each</p>
+          <h3>${escapeHTML(item.product.name)}</h3>
+          <p>${escapeHTML(item.product.pack)} · ${formatPrice(item.product.price)} each</p>
           ${item.product.rx ? `<span class="rx-badge">℞ Prescription required</span>` : ""}
         </div>
         <div class="qty-control" aria-label="Quantity">
@@ -56,7 +66,7 @@ const renderCart = () => {
           <button type="button" data-action="increase" data-id="${item.id}" aria-label="Increase quantity" ${item.qty >= MAX_QTY ? "disabled" : ""}>+</button>
         </div>
         <span class="cart-item-total">${formatPrice(item.product.price * item.qty)}</span>
-        <button type="button" class="remove-btn" data-action="remove" data-id="${item.id}" aria-label="Remove ${item.product.name}">✕</button>
+        <button type="button" class="remove-btn" data-action="remove" data-id="${item.id}" aria-label="Remove ${escapeHTML(item.product.name)}">✕</button>
       </li>`
     )
     .join("");
@@ -92,7 +102,8 @@ cartList.addEventListener("click", (event) => {
   if (button.dataset.action === "decrease" && line.qty > 1) line.qty -= 1;
   if (button.dataset.action === "remove") {
     cart = cart.filter((item) => item.id !== id);
-    showToast(`Removed ${getProductById(id).name}`);
+    const product = getProductById(id);
+    showToast(product ? `Removed ${product.name}` : "Item removed");
   }
 
   saveCart(cart);
@@ -162,10 +173,41 @@ checkoutForm.addEventListener("submit", async (event) => {
     return;
   }
 
+  // Get the latest prices first, in case the admin changed a product since the page opened
+  placeOrderButton.disabled = true;
+  placeOrderButton.textContent = "Checking prices...";
+  const shownTotal = calculateTotals(getCartDetails()).total;
+  try {
+    await loadProducts();
+  } catch (error) {
+    console.error(error);
+    orderError.textContent = "Sorry, we could not reach the store. Please check your internet connection and try again.";
+    orderError.hidden = false;
+    placeOrderButton.disabled = false;
+    placeOrderButton.textContent = "Place Order";
+    return;
+  }
+  placeOrderButton.disabled = false;
+  placeOrderButton.textContent = "Place Order";
+
+  const removedCount = removeMissingProducts();
   const items = getCartDetails();
-  if (items.length === 0) return;
+  if (items.length === 0) {
+    renderCart();
+    showToast("The items in your cart are no longer available.");
+    return;
+  }
 
   const { subtotal, delivery, total } = calculateTotals(items);
+
+  // Something changed: show the new cart and let the customer check it before ordering
+  if (removedCount > 0 || total !== shownTotal) {
+    renderCart();
+    orderError.textContent =
+      "Some prices or items in your cart have just changed. Please check your new total and press Place Order again.";
+    orderError.hidden = false;
+    return;
+  }
   const now = new Date().toISOString();
   const order = {
     orderId: makeOrderId(),
@@ -235,4 +277,21 @@ checkoutForm.addEventListener("submit", async (event) => {
 });
 
 /* ---------- Run ---------- */
-renderCart();
+const startCartPage = async () => {
+  try {
+    await loadProducts();
+  } catch (error) {
+    console.error(error);
+    cartLoading.textContent = "Could not load your cart. Please check your internet connection and refresh the page.";
+    return;
+  }
+  cartLoading.hidden = true;
+
+  const removedCount = removeMissingProducts();
+  if (removedCount > 0) {
+    showToast(`${removedCount} item${removedCount === 1 ? " is" : "s are"} no longer sold and ${removedCount === 1 ? "was" : "were"} removed from your cart.`);
+  }
+  renderCart();
+};
+
+startCartPage();

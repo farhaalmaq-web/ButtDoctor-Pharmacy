@@ -19,8 +19,8 @@
       <ul class="nav-links">
         <li class="nav-home"><a href="#intro" class="active">Home</a></li>
         <li><a href="#categories">Categories</a></li>
-        <li><a href="admin.html" class="admin-link">🛠️ <span class="admin-text">Admin</span></a></li>
         <li><a href="cart.html" class="cart-link">🛒 <span class="cart-text">Cart</span> <span class="cart-count" hidden>0</span></a></li>
+        <li><a href="admin.html" class="admin-btn" aria-label="Admin login">🔒 <span class="admin-text">Admin Login</span></a></li>
       </ul>
     </nav>
   </header>
@@ -98,7 +98,9 @@
   </footer>
 
   <!-- Scripts: data first, then shared cart code, then this page's code -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/data.js"></script>
+  <script src="js/db.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/main.js"></script>
 </body>

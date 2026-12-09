@@ -92,7 +92,52 @@ grant select, update, delete on public.orders to authenticated;
 revoke execute on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 
--- ---------- 4. Live updates: new orders appear on the admin page instantly ----------
+-- ---------- 4. Products table (the store's catalogue, managed from the admin page) ----------
+create table if not exists public.products (
+  id         bigint generated always as identity primary key,
+  name       text not null check (char_length(btrim(name)) between 2 and 100),
+  category   text not null check (char_length(category) between 1 and 60),
+  type       text not null check (char_length(type) between 1 and 60),
+  pack       text not null check (char_length(btrim(pack)) between 1 and 50),
+  price      integer not null check (price between 1 and 1000000),
+  icon       text not null default '💊' check (char_length(icon) between 1 and 8),
+  rx         boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists products_touch_updated_at on public.products;
+create trigger products_touch_updated_at
+  before update on public.products
+  for each row execute function public.touch_updated_at();
+
+alter table public.products enable row level security;
+
+-- Everyone (customers too) can see the products
+drop policy if exists "Anyone can view products" on public.products;
+create policy "Anyone can view products" on public.products
+  for select to anon, authenticated using (true);
+
+-- Only admins can add, edit and remove products
+drop policy if exists "Admins can add products" on public.products;
+create policy "Admins can add products" on public.products
+  for insert to authenticated with check (public.is_admin());
+
+drop policy if exists "Admins can edit products" on public.products;
+create policy "Admins can edit products" on public.products
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "Admins can remove products" on public.products;
+create policy "Admins can remove products" on public.products
+  for delete to authenticated using (public.is_admin());
+
+revoke all on public.products from anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant insert (name, category, type, pack, price, icon, rx) on public.products to authenticated;
+grant update (name, category, type, pack, price, icon, rx) on public.products to authenticated;
+grant delete on public.products to authenticated;
+
+-- ---------- 5. Live updates: new orders appear on the admin page instantly ----------
 do $$
 begin
   alter publication supabase_realtime add table public.orders;

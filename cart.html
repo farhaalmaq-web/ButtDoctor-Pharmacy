@@ -19,8 +19,8 @@
       <ul class="nav-links">
         <li class="nav-home"><a href="index.html">Home</a></li>
         <li><a href="index.html#categories">Categories</a></li>
-        <li><a href="admin.html" class="admin-link">🛠️ <span class="admin-text">Admin</span></a></li>
         <li><a href="cart.html" class="cart-link active">🛒 <span class="cart-text">Cart</span> <span class="cart-count" hidden>0</span></a></li>
+        <li><a href="admin.html" class="admin-btn" aria-label="Admin login">🔒 <span class="admin-text">Admin Login</span></a></li>
       </ul>
     </nav>
   </header>
@@ -42,8 +42,11 @@
         <!-- Order placed message (filled by js/cart-page.js) -->
         <div class="alert-success" id="orderSuccess" hidden tabindex="-1"></div>
 
+        <!-- Shown while the latest products and prices load -->
+        <p class="result-count" id="cartLoading">Loading your cart...</p>
+
         <!-- Cart with items -->
-        <div class="cart-layout" id="cartLayout">
+        <div class="cart-layout" id="cartLayout" hidden>
           <!-- Left: list of items -->
           <div class="cart-items-box">
             <div class="cart-items-header">
