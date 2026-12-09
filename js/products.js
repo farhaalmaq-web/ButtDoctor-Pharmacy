@@ -73,20 +73,22 @@ const sortProducts = (list) => {
   }
 };
 
-// Product text is typed in by the admin, so it is escaped before going into the HTML
-const createProductCard = (product) => `
-  <article class="product-card">
-    <div class="product-icon" aria-hidden="true">${escapeHTML(product.icon)}</div>
-    <span class="product-type">${escapeHTML(product.type)}</span>
-    <h3>${escapeHTML(product.name)}</h3>
-    <p class="product-pack">${escapeHTML(product.pack)}</p>
-    ${product.rx ? `<span class="rx-badge" title="A doctor's prescription is needed">℞ Prescription required</span>` : ""}
-    <div class="product-bottom">
-      <span class="price">${formatPrice(product.price)}</span>
-      <button type="button" class="btn btn-primary btn-sm" data-add="${product.id}">Add to Cart</button>
-    </div>
-  </article>
-`;
+// Make one card: copy the <template> from products.html and fill in its data-field parts
+const productCardTemplate = document.getElementById("productCardTemplate");
+
+const createProductCard = (product) => {
+  const card = productCardTemplate.content.firstElementChild.cloneNode(true);
+  const field = (name) => card.querySelector(`[data-field="${name}"]`);
+
+  field("icon").textContent = product.icon;
+  field("type").textContent = product.type;
+  field("name").textContent = product.name;
+  field("pack").textContent = product.pack;
+  field("price").textContent = formatPrice(product.price);
+  field("rx").hidden = !product.rx; // badge only for prescription products
+  field("add").dataset.add = product.id; // the Add to Cart click below reads this
+  return card;
+};
 
 const renderProducts = () => {
   if (!productsReady) return; // still loading
@@ -102,7 +104,7 @@ const renderProducts = () => {
 
   const sorted = sortProducts(filtered);
 
-  productGrid.innerHTML = sorted.map(createProductCard).join("");
+  productGrid.replaceChildren(...sorted.map(createProductCard));
   noProducts.hidden = sorted.length > 0;
   resultCount.textContent = `Showing ${sorted.length} product${sorted.length === 1 ? "" : "s"}`;
 };

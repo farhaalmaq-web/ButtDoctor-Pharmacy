@@ -85,131 +85,276 @@
           <button type="button" class="btn btn-outline btn-sm" id="logoutButton">Log out</button>
         </div>
 
-        <!-- Tabs: Orders | Products -->
-        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
-          <button type="button" class="admin-tab active" role="tab" id="ordersTab" aria-controls="ordersPanel" aria-selected="true">📋 Orders</button>
-          <button type="button" class="admin-tab" role="tab" id="productsTab" aria-controls="productsPanel" aria-selected="false" tabindex="-1">💊 Products <span class="tab-count" id="productTabCount"></span></button>
+        <!-- ===== Tabs: Orders | Products =====
+             Made with HTML + CSS only: two hidden radio buttons, and the labels below are the tab buttons.
+             CSS (section 5g in style.css) shows the panel whose radio button is checked. -->
+        <input type="radio" name="adminTab" id="tabOrders" class="tab-radio" checked>
+        <input type="radio" name="adminTab" id="tabProducts" class="tab-radio">
+
+        <div class="admin-tabs">
+          <label for="tabOrders" class="admin-tab">📋 Orders</label>
+          <label for="tabProducts" class="admin-tab">💊 Products</label>
         </div>
 
         <!-- ===== Orders tab ===== -->
-        <div id="ordersPanel" role="tabpanel" aria-labelledby="ordersTab">
+        <div class="tab-panel" id="ordersPanel">
+          <!-- Stats (filled by js/admin-page.js) -->
+          <div class="stats-grid">
+            <div class="stat-card"><span class="stat-label">Total orders</span><span class="stat-value" id="statTotal">0</span></div>
+            <div class="stat-card"><span class="stat-label">Pending</span><span class="stat-value" id="statPending">0</span></div>
+            <div class="stat-card"><span class="stat-label">Today</span><span class="stat-value" id="statToday">0</span></div>
+            <div class="stat-card"><span class="stat-label">Revenue</span><span class="stat-value" id="statRevenue">Rs. 0</span></div>
+          </div>
 
-        <!-- Stats (filled by js/admin-page.js) -->
-        <div class="stats-grid">
-          <div class="stat-card"><span class="stat-label">Total orders</span><span class="stat-value" id="statTotal">0</span></div>
-          <div class="stat-card"><span class="stat-label">Pending</span><span class="stat-value" id="statPending">0</span></div>
-          <div class="stat-card"><span class="stat-label">Today</span><span class="stat-value" id="statToday">0</span></div>
-          <div class="stat-card"><span class="stat-label">Revenue</span><span class="stat-value" id="statRevenue">Rs. 0</span></div>
-        </div>
+          <!-- Search + status filter -->
+          <div class="toolbar admin-toolbar">
+            <input type="search" id="orderSearch" placeholder="🔍 Search by order ID, name or phone..." aria-label="Search orders">
+            <select id="statusFilter" aria-label="Filter by status">
+              <option value="All">All statuses</option>
+            </select>
+            <button type="button" class="link-btn danger" id="clearOrders">Delete all orders</button>
+          </div>
 
-        <!-- Search + status filter -->
-        <div class="toolbar admin-toolbar">
-          <input type="search" id="orderSearch" placeholder="🔍 Search by order ID, name or phone..." aria-label="Search orders">
-          <select id="statusFilter" aria-label="Filter by status">
-            <option value="All">All statuses</option>
-          </select>
-          <button type="button" class="link-btn danger" id="clearOrders">Delete all orders</button>
-        </div>
+          <p class="result-count" id="orderCount"></p>
 
-        <p class="result-count" id="orderCount"></p>
+          <!-- Order cards are rendered here by js/admin-page.js -->
+          <div class="order-list" id="orderList"></div>
 
-        <!-- Order cards are rendered here by js/admin-page.js -->
-        <div class="order-list" id="orderList"></div>
-
-        <div class="empty-state" id="noOrders" hidden>
-          <div class="empty-icon">📋</div>
-          <h3>No orders yet</h3>
-          <p>Orders placed from the cart page will show up here.</p>
-        </div>
+          <div class="empty-state" id="noOrders" hidden>
+            <div class="empty-icon">📋</div>
+            <h3>No orders yet</h3>
+            <p>Orders placed from the cart page will show up here.</p>
+          </div>
         </div>
 
         <!-- ===== Products tab ===== -->
-        <div id="productsPanel" role="tabpanel" aria-labelledby="productsTab" hidden>
+        <div class="tab-panel" id="productsPanel">
           <div class="toolbar admin-toolbar">
-            <input type="search" id="productAdminSearch" placeholder="🔍 Search products by name..." aria-label="Search products">
+            <input type="search" id="productSearch" placeholder="🔍 Search products by name..." aria-label="Search products">
             <select id="productCategoryFilter" aria-label="Filter by category">
               <option value="All">All categories</option>
+              <option value="Medicines">💊 Medicines</option>
+              <option value="Medical Devices">🩺 Medical Devices</option>
+              <option value="Vitamins &amp; Supplements">🍊 Vitamins &amp; Supplements</option>
+              <option value="Personal Care">🧼 Personal Care</option>
+              <option value="Baby &amp; Mother Care">👶 Baby &amp; Mother Care</option>
+              <option value="Skin &amp; Beauty">🧴 Skin &amp; Beauty</option>
+              <option value="First Aid">🩹 First Aid</option>
+              <option value="Health Food &amp; Drinks">🥤 Health Food &amp; Drinks</option>
+              <option value="Herbal &amp; Homeopathy">🌿 Herbal &amp; Homeopathy</option>
+              <option value="Orthopedic Supports">🦴 Orthopedic Supports</option>
+              <option value="Elderly Care">👴 Elderly Care</option>
+              <option value="Eye &amp; Ear Care">👁️ Eye &amp; Ear Care</option>
             </select>
-            <button type="button" class="btn btn-primary btn-sm" id="addProductButton">＋ Add Product</button>
+            <!-- popovertarget opens the product form below (no JavaScript needed) -->
+            <button type="button" class="btn btn-primary btn-sm" popovertarget="productPopup">＋ Add Product</button>
           </div>
 
-          <p class="result-count" id="productAdminCount"></p>
+          <p class="result-count" id="productCount"></p>
 
-          <!-- Product rows are rendered here by js/admin-page.js -->
-          <div class="admin-product-list" id="productAdminList"></div>
+          <!-- One row per product is added here by js/admin-products.js -->
+          <div class="admin-product-list" id="productList"></div>
 
-          <div class="empty-state" id="noAdminProducts" hidden>
+          <div class="empty-state" id="noProducts" hidden>
             <div class="empty-icon">💊</div>
             <h3>No products found</h3>
             <p>Try another word or category, or add a new product.</p>
           </div>
+
+          <!-- The design of ONE product row. JavaScript makes a copy of it for every product
+               and fills in the empty parts marked with data-field. -->
+          <template id="productRowTemplate">
+            <article class="admin-product-row">
+              <div class="admin-product-icon" data-field="icon" aria-hidden="true"></div>
+              <div class="admin-product-info">
+                <h3 data-field="name"></h3>
+                <p><span data-field="category"></span> · <span data-field="type"></span> · <span data-field="pack"></span></p>
+                <span class="rx-badge" data-field="rx">℞ Prescription</span>
+              </div>
+              <span class="admin-product-price" data-field="price"></span>
+              <div class="admin-product-actions">
+                <button type="button" class="btn btn-outline btn-sm" data-action="edit" popovertarget="productPopup">✏️ Edit</button>
+                <button type="button" class="link-btn danger" data-action="remove">Remove</button>
+              </div>
+            </article>
+          </template>
         </div>
       </div>
     </section>
 
-    <!-- Add / Edit product form (opens as a pop-up box) -->
-    <dialog class="product-dialog" id="productDialog" aria-labelledby="productDialogTitle">
-      <form id="productForm" novalidate>
+    <!-- ===== Add / Edit product form =====
+         It is a "popover": the Add and Edit buttons open it and the ✕ / Cancel buttons close it,
+         all with HTML attributes (popovertarget). The checks (required, minlength, min, max...)
+         are HTML too: the browser will not send the form until every field is valid. -->
+    <div popover id="productPopup" class="product-popup" aria-labelledby="productFormTitle">
+      <form id="productForm">
         <div class="dialog-head">
-          <h2 id="productDialogTitle">Add Product</h2>
-          <button type="button" class="dialog-close" data-close-dialog aria-label="Close">✕</button>
+          <h2 id="productFormTitle">Add Product</h2>
+          <button type="button" class="dialog-close" popovertarget="productPopup" popovertargetaction="hide" aria-label="Close">✕</button>
         </div>
+
+        <!-- Empty when adding. Holds the product's id when editing. -->
+        <input type="hidden" name="id">
 
         <div class="form-group">
           <label for="pName">Product name</label>
-          <input type="text" id="pName" maxlength="100" placeholder="e.g. Paracetamol 500mg Tablets">
-          <small class="error-text" id="pNameError"></small>
+          <input type="text" id="pName" name="name" required minlength="2" maxlength="100" placeholder="e.g. Paracetamol 500mg Tablets">
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="pCategory">Category</label>
-            <select id="pCategory"></select>
-            <small class="error-text" id="pCategoryError"></small>
-          </div>
-          <div class="form-group">
-            <label for="pType">Type</label>
-            <select id="pType"></select>
-            <small class="error-text" id="pTypeError"></small>
-          </div>
+        <!-- One list for category + type: the grey headings are the categories -->
+        <div class="form-group">
+          <label for="pType">Category and type</label>
+          <select id="pType" name="type" required>
+            <option value="" selected disabled>Choose a type...</option>
+                <optgroup label="Medicines">
+                  <option value="Tablets &amp; Capsules">Tablets &amp; Capsules (Medicines)</option>
+                  <option value="Syrups">Syrups (Medicines)</option>
+                  <option value="Injections">Injections (Medicines)</option>
+                  <option value="Ointments">Ointments (Medicines)</option>
+                </optgroup>
+                <optgroup label="Medical Devices">
+                  <option value="BP Monitors">BP Monitors (Medical Devices)</option>
+                  <option value="Glucometers">Glucometers (Medical Devices)</option>
+                  <option value="Thermometers">Thermometers (Medical Devices)</option>
+                  <option value="Nebulizers">Nebulizers (Medical Devices)</option>
+                </optgroup>
+                <optgroup label="Vitamins &amp; Supplements">
+                  <option value="Multivitamins">Multivitamins (Vitamins &amp; Supplements)</option>
+                  <option value="Calcium">Calcium (Vitamins &amp; Supplements)</option>
+                  <option value="Protein">Protein (Vitamins &amp; Supplements)</option>
+                  <option value="Omega-3">Omega-3 (Vitamins &amp; Supplements)</option>
+                </optgroup>
+                <optgroup label="Personal Care">
+                  <option value="Soaps &amp; Body Wash">Soaps &amp; Body Wash (Personal Care)</option>
+                  <option value="Oral Care">Oral Care (Personal Care)</option>
+                  <option value="Hair Care">Hair Care (Personal Care)</option>
+                  <option value="Deodorants">Deodorants (Personal Care)</option>
+                </optgroup>
+                <optgroup label="Baby &amp; Mother Care">
+                  <option value="Diapers">Diapers (Baby &amp; Mother Care)</option>
+                  <option value="Baby Formula">Baby Formula (Baby &amp; Mother Care)</option>
+                  <option value="Baby Skin Care">Baby Skin Care (Baby &amp; Mother Care)</option>
+                  <option value="Maternity">Maternity (Baby &amp; Mother Care)</option>
+                </optgroup>
+                <optgroup label="Skin &amp; Beauty">
+                  <option value="Face Wash">Face Wash (Skin &amp; Beauty)</option>
+                  <option value="Sunscreen">Sunscreen (Skin &amp; Beauty)</option>
+                  <option value="Moisturisers">Moisturisers (Skin &amp; Beauty)</option>
+                  <option value="Acne Care">Acne Care (Skin &amp; Beauty)</option>
+                </optgroup>
+                <optgroup label="First Aid">
+                  <option value="Bandages">Bandages (First Aid)</option>
+                  <option value="Antiseptics">Antiseptics (First Aid)</option>
+                  <option value="Cotton &amp; Gauze">Cotton &amp; Gauze (First Aid)</option>
+                  <option value="First-Aid Kits">First-Aid Kits (First Aid)</option>
+                </optgroup>
+                <optgroup label="Health Food &amp; Drinks">
+                  <option value="ORS">ORS (Health Food &amp; Drinks)</option>
+                  <option value="Energy Drinks">Energy Drinks (Health Food &amp; Drinks)</option>
+                  <option value="Sugar-Free">Sugar-Free (Health Food &amp; Drinks)</option>
+                  <option value="Herbal Tea">Herbal Tea (Health Food &amp; Drinks)</option>
+                </optgroup>
+                <optgroup label="Herbal &amp; Homeopathy">
+                  <option value="Herbal Remedies">Herbal Remedies (Herbal &amp; Homeopathy)</option>
+                  <option value="Homeopathic">Homeopathic (Herbal &amp; Homeopathy)</option>
+                  <option value="Essential Oils">Essential Oils (Herbal &amp; Homeopathy)</option>
+                  <option value="Honey">Honey (Herbal &amp; Homeopathy)</option>
+                </optgroup>
+                <optgroup label="Orthopedic Supports">
+                  <option value="Knee Supports">Knee Supports (Orthopedic Supports)</option>
+                  <option value="Back Belts">Back Belts (Orthopedic Supports)</option>
+                  <option value="Neck Collars">Neck Collars (Orthopedic Supports)</option>
+                  <option value="Crutches">Crutches (Orthopedic Supports)</option>
+                </optgroup>
+                <optgroup label="Elderly Care">
+                  <option value="Adult Diapers">Adult Diapers (Elderly Care)</option>
+                  <option value="Walkers">Walkers (Elderly Care)</option>
+                  <option value="Pill Organisers">Pill Organisers (Elderly Care)</option>
+                  <option value="Mobility Aids">Mobility Aids (Elderly Care)</option>
+                </optgroup>
+                <optgroup label="Eye &amp; Ear Care">
+                  <option value="Eye Drops">Eye Drops (Eye &amp; Ear Care)</option>
+                  <option value="Contact Lens Care">Contact Lens Care (Eye &amp; Ear Care)</option>
+                  <option value="Ear Drops">Ear Drops (Eye &amp; Ear Care)</option>
+                  <option value="Reading Glasses">Reading Glasses (Eye &amp; Ear Care)</option>
+                </optgroup>
+          </select>
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label for="pPack">Pack size</label>
-            <input type="text" id="pPack" maxlength="50" placeholder="e.g. 20 tablets">
-            <small class="error-text" id="pPackError"></small>
+            <input type="text" id="pPack" name="pack" required maxlength="50" placeholder="e.g. 20 tablets">
           </div>
           <div class="form-group">
             <label for="pPrice">Price (Rs.)</label>
-            <input type="number" id="pPrice" min="1" max="1000000" step="1" inputmode="numeric" placeholder="e.g. 250">
-            <small class="error-text" id="pPriceError"></small>
+            <input type="number" id="pPrice" name="price" required min="1" max="1000000" step="1" placeholder="e.g. 250">
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="pIcon">Picture (emoji)</label>
-          <div class="icon-picker">
-            <input type="text" id="pIcon" maxlength="8" aria-describedby="pIconHelp">
-            <div class="icon-options" id="iconOptions" role="group" aria-label="Pick an emoji"></div>
+        <fieldset class="form-group icon-fieldset">
+          <legend>Picture</legend>
+          <div class="icon-choices">
+              <label class="icon-choice"><input type="radio" name="icon" value="💊" required><span>💊</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🧪" required><span>🧪</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="💉" required><span>💉</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🧴" required><span>🧴</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🩺" required><span>🩺</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🩸" required><span>🩸</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🌡️" required><span>🌡️</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="💨" required><span>💨</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🍊" required><span>🍊</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🥛" required><span>🥛</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="💪" required><span>💪</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🐟" required><span>🐟</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🧼" required><span>🧼</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🦷" required><span>🦷</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🌸" required><span>🌸</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="👶" required><span>👶</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🍼" required><span>🍼</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🤰" required><span>🤰</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🫧" required><span>🫧</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="☀️" required><span>☀️</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="✨" required><span>✨</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🩹" required><span>🩹</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="☁️" required><span>☁️</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🧰" required><span>🧰</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🥤" required><span>🥤</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="⚡" required><span>⚡</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🍬" required><span>🍬</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🍵" required><span>🍵</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🌿" required><span>🌿</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="💧" required><span>💧</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🍯" required><span>🍯</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🦵" required><span>🦵</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🦴" required><span>🦴</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🧣" required><span>🧣</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🩼" required><span>🩼</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🛏️" required><span>🛏️</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🚶" required><span>🚶</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="📅" required><span>📅</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🦯" required><span>🦯</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="👁️" required><span>👁️</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="🔵" required><span>🔵</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="👂" required><span>👂</span></label>
+              <label class="icon-choice"><input type="radio" name="icon" value="👓" required><span>👓</span></label>
           </div>
-          <small class="field-help" id="pIconHelp">Pick one, or type or paste any emoji.</small>
-          <small class="error-text" id="pIconError"></small>
-        </div>
+        </fieldset>
 
         <label class="checkbox-row">
-          <input type="checkbox" id="pRx">
+          <input type="checkbox" name="rx">
           <span>℞ Prescription required</span>
         </label>
 
+        <!-- Shown by JavaScript if the database refuses the product -->
         <p class="form-error" id="productFormError" role="alert" hidden></p>
 
         <div class="dialog-actions">
-          <button type="button" class="btn btn-outline" data-close-dialog>Cancel</button>
+          <button type="button" class="btn btn-outline" popovertarget="productPopup" popovertargetaction="hide">Cancel</button>
           <button type="submit" class="btn btn-primary" id="saveProductButton">Save Product</button>
         </div>
       </form>
-    </dialog>
+    </div>
   </main>
 
   <!-- ===== Footer ===== -->
@@ -226,6 +371,7 @@
   <script src="js/data.js"></script>
   <script src="js/db.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/admin-products.js"></script>
   <script src="js/admin-page.js"></script>
 </body>
 </html>

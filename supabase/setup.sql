@@ -106,6 +106,10 @@ create table if not exists public.products (
   updated_at timestamptz not null default now()
 );
 
+-- The same product name with the same pack size can only exist once (ignores capital letters and spaces at the ends)
+create unique index if not exists products_name_pack_unique
+  on public.products (lower(btrim(name)), lower(btrim(pack)));
+
 drop trigger if exists products_touch_updated_at on public.products;
 create trigger products_touch_updated_at
   before update on public.products

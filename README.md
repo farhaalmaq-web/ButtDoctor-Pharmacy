@@ -36,12 +36,30 @@ the product catalogue (add, edit, remove), see orders live, update their status 
 │   ├── products.js     products page
 │   ├── cart-page.js    checkout + form validation
 │   ├── db.js           Supabase connection, products + orders API, admin login
-│   └── admin-page.js   admin panel
+│   ├── admin-page.js   admin panel: login + orders
+│   └── admin-products.js  admin panel: Products tab (add, edit, remove)
 ├── supabase/
 │   ├── setup.sql          tables, triggers and security rules
 │   └── seed-products.sql  the 96 starter products
 └── SETUP-SUPABASE.md   step-by-step database setup
 ```
+
+## How the work is split between HTML and JavaScript
+
+The pages are written in HTML as much as possible. JavaScript is used only where HTML
+cannot do the job by itself, which is talking to the database.
+
+| Done in HTML / CSS | Needs JavaScript |
+|---|---|
+| Header with the Admin Login button | Loading products from the database |
+| Home page category cards | Product counts on the category cards |
+| Admin tabs (radio buttons + CSS) | Admin login and logout |
+| Opening / closing the product form (`popovertarget`) | Saving, editing and removing products |
+| Form checks: `required`, `minlength`, `min`, `max`, `step` | Filling the form when you press Edit |
+| Category / type list and emoji choices | Search and category filter |
+| Product row and card designs (`<template>`) | Cart, checkout and orders |
+
+The rule "no two products with the same name and pack size" is checked by the database itself.
 
 ## Running it
 

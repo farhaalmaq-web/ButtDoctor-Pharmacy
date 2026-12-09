@@ -162,17 +162,3 @@ const checkIsAdmin = async () => {
   if (error) throw error;
   return data === true;
 };
-
-/* ---------- Header "Admin Login" button ----------
-   Shows "Admin Panel" instead when someone is already logged in on this browser.
-   (Only a label: the admin page itself checks the login with the database.) */
-const setAdminButtonLabel = (loggedIn) => {
-  const text = loggedIn ? "Admin Panel" : "Admin Login";
-  document.querySelectorAll(".admin-btn").forEach((button) => {
-    button.querySelector(".admin-text").textContent = text;
-    button.setAttribute("aria-label", text); // the text is hidden on small phones
-  });
-};
-
-// Fires once on page load with the saved session, then on every login/logout
-if (db) db.auth.onAuthStateChange((authEvent, session) => setAdminButtonLabel(Boolean(session)));

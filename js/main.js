@@ -1,10 +1,10 @@
 /* =========================================================
    main.js - Home page (index.html)
    1. Intro title letter animation
-   2. Render category cards + search filter
+   2. Category search + product counts (the cards themselves are in index.html)
    3. Reveal cards when they scroll into view (scroll listener)
    4. Header style + active link follow the scroll position (scroll listener)
-   Uses `categories` from data.js and the products loaded by db.js.
+   Product counts come from the database (loadProducts in db.js).
    ========================================================= */
 
 /* ---------- 1. Intro title: wrap each letter in a <span> so it can animate ---------- */
@@ -24,51 +24,43 @@ const animateIntroTitle = () => {
     .join("");
 };
 
-/* ---------- 2. Render categories + search ---------- */
+/* ---------- 2. Category search + product counts ----------
+   The category cards themselves are written in index.html.
+   JavaScript only hides the cards that don't match the search,
+   and fills in how many products each category has (from the database). */
 const categoryGrid = document.getElementById("categoryGrid");
 const categorySearch = document.getElementById("categorySearch");
 const noCategories = document.getElementById("noCategories");
+const categoryCards = categoryGrid.querySelectorAll(".category-card");
 
-let productsLoaded = false; // the product counts appear once the database answers
+// Search matches anything written on the card: name, description or its items
+// (so searching "glucometer" finds "Medical Devices")
+const filterCategories = () => {
+  const term = categorySearch.value.trim().toLowerCase();
+  let shown = 0;
 
-const countLabel = (categoryName) => {
-  const count = countProductsIn(categoryName);
-  return `${count} product${count === 1 ? "" : "s"}`;
+  categoryCards.forEach((card) => {
+    const matches = card.textContent.toLowerCase().includes(term);
+    card.hidden = !matches;
+    if (matches) shown += 1;
+  });
+
+  noCategories.hidden = shown > 0;
+  revealCards(); // cards that come back into view should fade in
 };
 
-// HTML for one category card: the whole card is a link to that category's products
-const createCategoryCard = (category) => `
-  <a class="category-card" href="products.html?category=${encodeURIComponent(category.name)}">
-    <div class="category-icon" aria-hidden="true">${category.icon}</div>
-    <h3>${category.name}</h3>
-    <p>${category.description}</p>
-    <ul class="category-items">
-      ${category.items.map((item) => `<li>${item}</li>`).join("")}
-    </ul>
-    <div class="category-footer">
-      <span class="category-count" data-count-for="${category.name}">${productsLoaded ? countLabel(category.name) : ""}</span>
-      <span class="shop-now">Shop now →</span>
-    </div>
-  </a>
-`;
-
-const renderCategories = () => {
-  const term = categorySearch.value.trim().toLowerCase();
-
-  // Match the search word against the category name, description OR its items
-  // (so searching "glucometer" finds "Medical Devices")
-  const filtered = categories.filter(
-    (category) =>
-      category.name.toLowerCase().includes(term) ||
-      category.description.toLowerCase().includes(term) ||
-      category.items.some((item) => item.toLowerCase().includes(term))
-  );
-
-  categoryGrid.innerHTML = filtered.map(createCategoryCard).join("");
-  noCategories.hidden = filtered.length > 0;
-
-  // New cards that are already on screen should appear straight away
-  revealCards();
+// "8 products" at the bottom of each card
+const fillProductCounts = async () => {
+  try {
+    await loadProducts(); // db.js
+  } catch (error) {
+    console.error("Could not load products", error);
+    return; // the cards still work, just without the counts
+  }
+  categoryGrid.querySelectorAll("[data-count-for]").forEach((span) => {
+    const count = countProductsIn(span.dataset.countFor);
+    span.textContent = `${count} product${count === 1 ? "" : "s"}`;
+  });
 };
 
 /* ---------- 3. Reveal cards when they scroll into view ---------- */
@@ -107,20 +99,9 @@ const handleScroll = () => {
 
 /* ---------- Run ---------- */
 animateIntroTitle();
-renderCategories();
-
-// Fetch the products in the background, then redraw the cards with their counts
-loadProducts()
-  .then(() => {
-    productsLoaded = true;
-    // Fill in the counts on the cards already on screen (no redraw, so no flicker)
-    categoryGrid.querySelectorAll("[data-count-for]").forEach((span) => {
-      span.textContent = countLabel(span.dataset.countFor);
-    });
-  })
-  .catch((error) => console.error("Could not load products", error));
 handleScroll(); // correct state if the page opens already scrolled (e.g. after a refresh)
+fillProductCounts();
 
 window.addEventListener("scroll", handleScroll, { passive: true });
 window.addEventListener("resize", handleScroll);
-categorySearch.addEventListener("input", renderCategories);
+categorySearch.addEventListener("input", filterCategories);

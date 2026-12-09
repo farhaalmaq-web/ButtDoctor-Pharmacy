@@ -56,8 +56,24 @@
 
         <p class="result-count" id="resultCount"></p>
 
-        <!-- Product cards are rendered here by js/products.js -->
+        <!-- One card per product is added here by js/products.js -->
         <div class="product-grid" id="productGrid"></div>
+
+        <!-- The design of ONE product card. JavaScript makes a copy of it for every
+             product and fills in the empty parts marked with data-field. -->
+        <template id="productCardTemplate">
+          <article class="product-card">
+            <div class="product-icon" data-field="icon" aria-hidden="true"></div>
+            <span class="product-type" data-field="type"></span>
+            <h3 data-field="name"></h3>
+            <p class="product-pack" data-field="pack"></p>
+            <span class="rx-badge" data-field="rx" title="A doctor's prescription is needed">℞ Prescription required</span>
+            <div class="product-bottom">
+              <span class="price" data-field="price"></span>
+              <button type="button" class="btn btn-primary btn-sm" data-field="add">Add to Cart</button>
+            </div>
+          </article>
+        </template>
 
         <!-- Shown when nothing matches -->
         <div class="empty-state" id="noProducts" hidden>
