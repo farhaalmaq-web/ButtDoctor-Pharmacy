@@ -25,7 +25,9 @@ create table if not exists public.orders (
 
 -- Keep updated_at correct whenever an order changes
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql
+set search_path = public
+as $$
 begin
   new.updated_at = now();
   return new;
@@ -86,7 +88,9 @@ revoke all on public.admins from anon, authenticated;
 grant insert (order_id, name, phone, address, whatsapp_updates, items, subtotal, delivery, total)
   on public.orders to anon, authenticated;
 grant select, update, delete on public.orders to authenticated;
-grant execute on function public.is_admin() to anon, authenticated;
+-- Only logged-in users need is_admin() (the admin page calls it after login)
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
 
 -- ---------- 4. Live updates: new orders appear on the admin page instantly ----------
 do $$

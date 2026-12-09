@@ -38,10 +38,13 @@ Staff log in to an admin panel to see orders live, update their status and messa
 
 ## Running it
 
-1. Set up the database by following [SETUP-SUPABASE.md](SETUP-SUPABASE.md).
-2. Paste your Supabase Project URL and anon key into `js/db.js`.
-3. Open `index.html` in a browser, or serve the folder with any static server
+The site is already connected to its Supabase project (`js/db.js`), and the tables and
+security rules from `supabase/setup.sql` are in place.
+
+1. Open `index.html` in a browser, or serve the folder with any static server
    (for example the VS Code Live Server extension).
+2. To use your own Supabase project instead, follow [SETUP-SUPABASE.md](SETUP-SUPABASE.md)
+   and put its Project URL and publishable key into `js/db.js`.
 
 Only the anon / publishable key goes in `js/db.js`. Never commit the `service_role` key.
 
@@ -49,8 +52,8 @@ Only the anon / publishable key goes in `js/db.js`. Never commit the `service_ro
 
 Supabase exposes the database as a REST API, so orders can be tested in Postman:
 
-- **Base URL:** `https://<your-project>.supabase.co/rest/v1`
-- **Headers:** `apikey: <anon key>` and `Content-Type: application/json`
+- **Base URL:** `https://evvpsmwqfstftheumcve.supabase.co/rest/v1`
+- **Headers:** `apikey: <publishable key from js/db.js>` and `Content-Type: application/json`
 - `POST /orders` as a customer should succeed (new order saved as Pending)
 - `GET /orders` as a customer should be refused with a permission error (customers can't read orders)
 - Admin requests also need `Authorization: Bearer <access token>` from
