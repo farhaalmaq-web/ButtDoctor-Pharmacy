@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ButtDoctor Pharmacy - shop medicines, medical devices, vitamins, baby care and more.">
+  <title>ButtDoctor | Online Pharmacy</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Header: transparent over the intro, turns solid white once you scroll ===== -->
+  <header class="site-header on-intro" id="siteHeader">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a href="#intro" class="logo">
+        <span class="logo-cross" aria-hidden="true"></span>
+        <span>Butt<span class="logo-accent">Doctor</span></span>
+      </a>
+      <ul class="nav-links">
+        <li class="nav-home"><a href="#intro" class="active">Home</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="admin.html" class="admin-link">🛠️ <span class="admin-text">Admin</span></a></li>
+        <li><a href="cart.html" class="cart-link">🛒 <span class="cart-text">Cart</span> <span class="cart-count" hidden>0</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ===== 1. Intro screen (fills the first screen) ===== -->
+  <section class="intro" id="intro">
+    <!-- Floating pills and capsules in the background (decoration only) -->
+    <div class="intro-pills" aria-hidden="true">
+      <span class="pill pill-1"></span>
+      <span class="pill pill-2"></span>
+      <span class="pill pill-3"></span>
+      <span class="pill pill-4"></span>
+      <span class="pill pill-5"></span>
+      <span class="pill pill-6"></span>
+      <span class="tablet tablet-1"></span>
+      <span class="tablet tablet-2"></span>
+      <span class="tablet tablet-3"></span>
+    </div>
+
+    <div class="intro-content">
+      <!-- Pharmacy cross logo with a pulsing ring -->
+      <div class="intro-logo" aria-hidden="true">
+        <span class="intro-ring"></span>
+        <span class="intro-cross"></span>
+      </div>
+
+      <p class="intro-small">Welcome to</p>
+      <!-- Each letter is wrapped in a <span> by main.js so it can animate in one by one -->
+      <h1 class="intro-title" id="introTitle">ButtDoctor</h1>
+      <p class="intro-tagline">Your trusted online pharmacy, genuine medicines delivered with care.</p>
+    </div>
+
+    <!-- Scroll hint: clicking it also scrolls to the main page -->
+    <a href="#categories" class="scroll-hint">
+      <span>Scroll down</span>
+      <span class="scroll-arrow" aria-hidden="true"></span>
+    </a>
+  </section>
+
+  <!-- ===== 2. Main page: store categories ===== -->
+  <main>
+    <section class="categories" id="categories">
+      <div class="container">
+        <div class="section-title">
+          <span class="section-label">Our Store</span>
+          <h2>Shop by Category</h2>
+          <p>Everything you need from a pharmacy, from medicines to baby care, in one place.</p>
+        </div>
+
+        <!-- Search box filters the category cards as you type -->
+        <div class="search-box">
+          <input type="search" id="categorySearch" placeholder="🔍 Search, e.g. diapers, glucometer..." aria-label="Search categories">
+        </div>
+
+        <!-- Category cards are rendered here by js/main.js -->
+        <div class="category-grid" id="categoryGrid"></div>
+
+        <!-- Shown when the search matches nothing -->
+        <div class="empty-state" id="noCategories" hidden>
+          <div class="empty-icon">💊</div>
+          <h3>No categories found</h3>
+          <p>Try a different word, like "vitamins" or "baby".</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p class="footer-logo">Butt<span class="logo-accent">Doctor</span> Pharmacy</p>
+      <p>📍 Main Boulevard, Lahore &nbsp;|&nbsp; ☎️ 042-111-000-222 &nbsp;|&nbsp; 🕒 Open 24/7</p>
+      <p class="footer-copy">&copy; <span id="year"></span> ButtDoctor. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts: data first, then shared cart code, then this page's code -->
+  <script src="js/data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

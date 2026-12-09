@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse ButtDoctor Pharmacy products by category.">
+  <title>Products | ButtDoctor</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="inner-page">
+
+  <!-- ===== Header (always visible on inner pages) ===== -->
+  <header class="site-header visible">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a href="index.html" class="logo">
+        <span class="logo-cross" aria-hidden="true"></span>
+        <span>Butt<span class="logo-accent">Doctor</span></span>
+      </a>
+      <ul class="nav-links">
+        <li class="nav-home"><a href="index.html">Home</a></li>
+        <li><a href="index.html#categories" class="active">Categories</a></li>
+        <li><a href="admin.html" class="admin-link">🛠️ <span class="admin-text">Admin</span></a></li>
+        <li><a href="cart.html" class="cart-link">🛒 <span class="cart-text">Cart</span> <span class="cart-count" hidden>0</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== Banner: filled in by js/products.js with the category name ===== -->
+    <section class="page-banner">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> / <a href="index.html#categories">Categories</a> / <span id="crumbName">Products</span>
+        </nav>
+        <h1><span id="bannerIcon" aria-hidden="true">🛍️</span> <span id="bannerTitle">All Products</span></h1>
+        <p id="bannerText">Browse everything in our store.</p>
+      </div>
+    </section>
+
+    <section class="products-section">
+      <div class="container">
+
+        <!-- Filter buttons for the item types inside this category (rendered by JS) -->
+        <div class="type-filters" id="typeFilters" role="group" aria-label="Filter by type"></div>
+
+        <!-- Search + sort -->
+        <div class="toolbar">
+          <input type="search" id="productSearch" placeholder="🔍 Search products..." aria-label="Search products">
+          <select id="sortSelect" aria-label="Sort products">
+            <option value="default">Sort: Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </div>
+
+        <p class="result-count" id="resultCount"></p>
+
+        <!-- Product cards are rendered here by js/products.js -->
+        <div class="product-grid" id="productGrid"></div>
+
+        <!-- Shown when nothing matches -->
+        <div class="empty-state" id="noProducts" hidden>
+          <div class="empty-icon">🔍</div>
+          <h3>No products found</h3>
+          <p>Try another word or choose a different type.</p>
+        </div>
+
+        <div class="back-link">
+          <a href="index.html#categories" class="btn btn-outline">← Back to all categories</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p class="footer-logo">Butt<span class="logo-accent">Doctor</span> Pharmacy</p>
+      <p>📍 Main Boulevard, Lahore &nbsp;|&nbsp; ☎️ 042-111-000-222 &nbsp;|&nbsp; 🕒 Open 24/7</p>
+      <p class="footer-copy">&copy; <span id="year"></span> ButtDoctor. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/products.js"></script>
+</body>
+</html>

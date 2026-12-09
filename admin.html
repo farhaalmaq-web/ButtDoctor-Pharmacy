@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ButtDoctor Pharmacy admin dashboard: manage orders and send WhatsApp updates.">
+  <meta name="robots" content="noindex">
+  <title>Admin | ButtDoctor</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="inner-page admin-page">
+
+  <!-- ===== Header (always visible on inner pages) ===== -->
+  <header class="site-header visible">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a href="index.html" class="logo">
+        <span class="logo-cross" aria-hidden="true"></span>
+        <span>Butt<span class="logo-accent">Doctor</span></span>
+      </a>
+      <ul class="nav-links">
+        <li class="nav-home"><a href="index.html">Home</a></li>
+        <li><a href="index.html#categories">Categories</a></li>
+        <li><a href="admin.html" class="admin-link active">🛠️ <span class="admin-text">Admin</span></a></li>
+        <li><a href="cart.html" class="cart-link">🛒 <span class="cart-text">Cart</span> <span class="cart-count" hidden>0</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> / <span>Admin</span>
+        </nav>
+        <h1><span aria-hidden="true">🛠️</span> Admin Dashboard</h1>
+        <p>Manage orders and keep customers updated on WhatsApp.</p>
+      </div>
+    </section>
+
+    <!-- Shown when js/db.js has no Supabase details yet -->
+    <section class="admin-section" id="setupView" hidden>
+      <div class="container">
+        <div class="login-box">
+          <h2>⚙️ Database not connected</h2>
+          <p>Paste your Supabase Project URL and anon key into <strong>js/db.js</strong>, then reload this page.
+          The steps are in <strong>SETUP-SUPABASE.md</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Login form (shown until an admin signs in) -->
+    <section class="admin-section" id="loginView" hidden>
+      <div class="container">
+        <form class="login-box" id="loginForm" novalidate>
+          <h2>🔒 Admin Login</h2>
+          <p class="login-sub">Only pharmacy staff can open the dashboard.</p>
+
+          <div class="form-group">
+            <label for="adminEmail">Email</label>
+            <input type="email" id="adminEmail" autocomplete="username" required>
+          </div>
+
+          <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <div class="password-field">
+              <input type="password" id="adminPassword" autocomplete="current-password" required>
+              <button type="button" class="link-btn" id="togglePassword" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <p class="form-error" id="loginError" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" id="loginButton">Log in</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard (only after an admin logs in) -->
+    <section class="admin-section" id="dashboardView" hidden>
+      <div class="container">
+
+        <div class="admin-userbar">
+          <span>Signed in as <strong id="adminWho"></strong></span>
+          <span class="live-dot" id="liveDot" title="New orders appear automatically">Live</span>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshOrders">↻ Refresh</button>
+          <button type="button" class="btn btn-outline btn-sm" id="logoutButton">Log out</button>
+        </div>
+
+        <!-- Stats (filled by js/admin-page.js) -->
+        <div class="stats-grid">
+          <div class="stat-card"><span class="stat-label">Total orders</span><span class="stat-value" id="statTotal">0</span></div>
+          <div class="stat-card"><span class="stat-label">Pending</span><span class="stat-value" id="statPending">0</span></div>
+          <div class="stat-card"><span class="stat-label">Today</span><span class="stat-value" id="statToday">0</span></div>
+          <div class="stat-card"><span class="stat-label">Revenue</span><span class="stat-value" id="statRevenue">Rs. 0</span></div>
+        </div>
+
+        <!-- Search + status filter -->
+        <div class="toolbar admin-toolbar">
+          <input type="search" id="orderSearch" placeholder="🔍 Search by order ID, name or phone..." aria-label="Search orders">
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="All">All statuses</option>
+          </select>
+          <button type="button" class="link-btn danger" id="clearOrders">Delete all orders</button>
+        </div>
+
+        <p class="result-count" id="orderCount"></p>
+
+        <!-- Order cards are rendered here by js/admin-page.js -->
+        <div class="order-list" id="orderList"></div>
+
+        <div class="empty-state" id="noOrders" hidden>
+          <div class="empty-icon">📋</div>
+          <h3>No orders yet</h3>
+          <p>Orders placed from the cart page will show up here.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p class="footer-logo">Butt<span class="logo-accent">Doctor</span> Pharmacy</p>
+      <p>📍 Main Boulevard, Lahore &nbsp;|&nbsp; ☎️ 042-111-000-222 &nbsp;|&nbsp; 🕒 Open 24/7</p>
+      <p class="footer-copy">&copy; <span id="year"></span> ButtDoctor. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Supabase library (database + login), then our own scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/admin-page.js"></script>
+</body>
+</html>
